@@ -6,7 +6,7 @@ pipeline {
     }
 
     environment {
-        DOCKER_HUB_USER = 'seynabou02'
+        DOCKER_HUB_USER = 'thierno784'
         FRONT_IMAGE = 'react-frontend'
         BACKEND_IMAGE = 'express-backend'
     }
@@ -29,7 +29,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                git branch: 'main', url: 'https://github.com/Seynabou26/full_stack_app.git'
+                git branch: 'main', url: 'https://github.com/Thiarinho/statefull-app.git'
             }
         }
 
@@ -56,7 +56,7 @@ pipeline {
        /* stage('SonarQube Analysis') {
             steps {
                 echo "Analyse du code avec SonarQube"
-                withSonarQubeEnv('Sonarqube_local') {
+                withSonarQubeEnv('SonarQube_Local') {
                     withCredentials([string(credentialsId: 'sonarqube', variable: 'SONAR_TOKEN')]) {
                         sh """
                             ${tool('Sonarqube_scanner')}/bin/sonar-scanner \
@@ -112,7 +112,7 @@ pipeline {
 
         stage('Push Docker Images') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'DOCKER_CREDENTIALS', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
+                withCredentials([usernamePassword(credentialsId: 'TIM-docker', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS')]) {
                     sh '''
                         echo $DOCKER_PASS | docker login -u $DOCKER_USER --password-stdin
                         docker push $DOCKER_USER/$FRONT_IMAGE:latest
@@ -139,18 +139,18 @@ pipeline {
         /* stage('Deploy (compose.yaml)') {
             steps {
                 dir('.') {
-                    sh 'docker-compose -f compose.yaml down || true'
-                    sh 'docker-compose -f compose.yaml pull'
-                    sh 'docker-compose -f compose.yaml up -d'
-                    sh 'docker-compose -f compose.yaml ps'
-                    sh 'docker-compose -f compose.yaml logs --tail=50'
+                    sh 'docker compose -f compose.yaml down || true'
+                    sh 'docker compose -f compose.yaml pull'
+                    sh 'docker compose -f compose.yaml up -d'
+                    sh 'docker compose -f compose.yaml ps'
+                    sh 'docker compose -f compose.yaml logs --tail=50'
                 }
             }
        }*/ 
 
         stage('Deploy to Kubernetes') {
             steps {
-                withKubeConfig([credentialsId: 'kubeconfig-jenkins']) {
+                withKubeConfig([credentialsId: 'TIM-kube']) {
                     // Déployer MongoDB
                     sh "kubectl apply -f k8s/mongo-deployment.yaml"
                     sh "kubectl apply -f k8s/mongo-service.yaml"
@@ -206,14 +206,14 @@ pipeline {
             emailext(
                 subject: "Build SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: "Pipeline réussi\nDétails : ${env.BUILD_URL}",
-                to: "seynaboubadji26@gmail.com"
+                to: "thiernomane932@gmail.com"
             )
         }
         failure {
             emailext(
                 subject: "Build FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
                 body: "Le pipeline a échoué\nDétails : ${env.BUILD_URL}",
-                to: "seynaboubadji26@gmail.com"
+                to: "thiernomane932@gmail.com"
             )
         }
     }
