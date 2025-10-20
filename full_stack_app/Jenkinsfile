@@ -148,6 +148,20 @@ pipeline {
             }
        }*/ 
 
+        environment {
+        KUBECONFIG = '/var/lib/jenkins/.kube/config'
+    }
+
+    stages {
+        stage('Deploy to Minikube') {
+            steps {
+                sh '''
+                    kubectl get nodes
+                    kubectl apply -f k8s/mongo-deployment.yaml
+                '''
+            }
+        }
+    }
         stage('Deploy to Kubernetes') {
             steps {
                 withKubeConfig([credentialsId: 'TIM-kube']) {
@@ -171,7 +185,7 @@ pipeline {
             }
         }
 
-        /*  stage('Smoke Test') {
+        tage('Smoke Test') {
             steps {
                 sh '''
                     echo "Vérification Frontend (port 5173)..."
@@ -181,9 +195,9 @@ pipeline {
                     curl -f http://localhost:5001/api || echo "Backend unreachable"
                 '''
             }
-       }*/
+       }
 
-       /*stage('Smoke Test') {
+       stage('Smoke Test') {
             steps {
                 sh '''
                     NODE_IP=$(kubectl get nodes -o jsonpath='{.items[0].status.addresses[?(@.type=="InternalIP")].address}')
@@ -197,7 +211,7 @@ pipeline {
                     curl -f $BACK_URL/api || echo "Backend unreachable"
                 '''
             }
-        }*/
+        }
 
     }
 
